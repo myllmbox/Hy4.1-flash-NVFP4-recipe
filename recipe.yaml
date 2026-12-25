@@ -20,7 +20,6 @@ env:
   FLASHINFER_CUDA_ARCH_LIST: "12.1a"
   MALLOC_MMAP_THRESHOLD_: "65536"               # glibc returns big freed blocks to the OS at once
   MALLOC_TRIM_THRESHOLD_: "131072"
-  MBX_DFLASH_DRAFT_QUANT: "nvfp4"               # DFly drafter linears in NVFP4 W4A16 (draft-only; target verifies exact)
   MBX_DEPTH_MODE: dynamic                       # draft-depth policy | off = always 7
   MBX_DEPTH_SYNCFREE: "1"
   MBX_DEPTH_MIN: "1"
@@ -39,7 +38,7 @@ vllm:
   reasoning-parser: hy_v4
   enable-auto-tool-choice: true
   generation-config: auto
-  max-model-len: 100000                         # native window 1M; 100k fits the 6 GiB KV pool below
+  max-model-len: 400000                         # native window 1M; 400k fits the 6 GiB KV pool below (594,651 tokens)
   gpu-memory-utilization: 0.90
   kv-cache-memory-bytes: 6442450944             # 6 GiB = 594,651 tokens; raise with max-model-len for longer context
   max-num-seqs: 2                               # c<=2 only (DFly Q=8 tokens/req -> 8/16-token decode batches)
