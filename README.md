@@ -35,16 +35,26 @@ One DGX Spark, image v1, the shipped `recipe.yaml`:
 |---|---|
 | thinking-on request (pasture), c=1: thinking / answer / peak | **27 / 50 / 60** tok/s |
 | thinking-on request (pasture), c=2: per stream thinking / answer / peak | **14 / 45 / 32** tok/s (aggregate peak **64**) |
+| code (TypeScript): c=1 / c=2 | **16 / 23** tok/s |
+| mixed: c=1 / c=2 | **17 / 24** tok/s |
 | max context per request | **400,000** tokens (model: 1,048,576) |
 | KV pool | **594,651** tokens (1.5× 400k requests) |
 | prefill, 8k-token prompt | **238** tok/s (35.3 s) |
 | first token, 1k prompt | **1.60 s** warm · 5.93 s cold |
 | same 8k prompt again (prefix cache) | **0.98 s** first token |
 
-Full thinking-on pasture requests run to their end: c=1 23,871 tokens in 800 s (average 30.0 tok/s, acceptance 4.60,
-zero repetition violations); c=2 43,387 tokens total in 1,604 s (31.9 tok/s aggregate / 15.9 per stream, acceptance
-3.20, zero repetition violations). The c=2 request followed c=1 with the same prompt, so its first token benefits from
-a warm prefix cache.
+**Throughput** (tok/s; thinking off, every stream kept busy, 300-s windows, 3 runs each)
+
+| prompt | c=1 | c=2 |
+|---|---:|---:|
+| mixed (code + explanation) | **17** | **24** |
+| structured output (JSON schema, strict) | **19** | **27** |
+| long prose (7,000-word story) | **13** | **20** |
+| code (TypeScript, 93 assertions) | **16** | **23** |
+
+Full thinking-on pasture requests run to their end: c=1 23,871 tokens in 800 s (23,871 tokens, acceptance 4.60); c=2
+43,387 tokens total in 1,604 s (acceptance 3.20); both with zero repetition violations. The c=2 run followed c=1 with
+the same prompt, so its first token benefits from a warm prefix cache.
 
 ## Tuning
 
