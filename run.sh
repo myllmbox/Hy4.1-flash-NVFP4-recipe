@@ -31,6 +31,7 @@ IMAGE="$(rkey server image)";       PORT="$(rkey server port)"
 HF_REPO="$(rkey server model)"
 MODELS_DIR="$(rkey server models_dir)"; CACHE_DIR="$(rkey server cache_dir)"
 CPUSET="$(rkey server cpuset)"
+DOCKER_ARGS="$(rkey server docker_args)"
 NAME="hy41-flash-nvfp4"
 mkdir -p "$MODELS_DIR" "$CACHE_DIR"
 MODELS_ABS="$(cd "$MODELS_DIR" && pwd)"; CACHE_ABS="$(cd "$CACHE_DIR" && pwd)"
@@ -141,6 +142,7 @@ echo "  · page cache: checkpoint files evicted — MemFree $(awk '/^MemFree/{pr
 echo "· starting $NAME  ($IMAGE)  on :$PORT — healthy in ~3–6 min on a first boot (kernel compile; later boots faster)"
 docker run -d --name "$NAME" --gpus all --ipc=host \
   ${CPUSET:+--cpuset-cpus "$CPUSET"} \
+  ${DOCKER_ARGS} \
   -p "$PORT:8000" \
   -v "$MODELS_ABS:/models" -v "$CACHE_ABS:/cache" \
   -v "$(readlink -f "$MODEL_DIR"):/models/$LOCAL_NAME" \

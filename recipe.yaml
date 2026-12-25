@@ -2,7 +2,8 @@
 # Flag mapping: `name: value` -> --name value | `name: true` -> --name | `name: false` -> omitted.
 
 server:
-  image: myllmbox/hy41-flash-nvfp4-vllm:v1
+  image: myllmbox/hy41-flash-nvfp4-vllm:v1.1
+  docker_args: --security-opt seccomp=unconfined         # required by the image's table reader
   cpuset: "5-9,15-19"                           # the GB10's 10 Cortex-X925 3.9GHz cores (0-4,10-14 are 2.8GHz A725)
   model: RadixArk/Hy4.1-flash-NVFP4
   port: 8000
@@ -20,6 +21,7 @@ env:
   FLASHINFER_CUDA_ARCH_LIST: "12.1a"
   MALLOC_MMAP_THRESHOLD_: "65536"               # glibc returns big freed blocks to the OS at once
   MALLOC_TRIM_THRESHOLD_: "131072"
+  MBX_DENSE_QUANT: "on"                        # dense-layer acceleration on by default; off for pure BF16
   MBX_DEPTH_MODE: dynamic                       # draft-depth policy | off = always 7
   MBX_DEPTH_SYNCFREE: "1"
   MBX_DEPTH_MIN: "1"
