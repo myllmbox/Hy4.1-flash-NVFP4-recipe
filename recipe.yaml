@@ -1,0 +1,51 @@
+# The one and only config. run.sh reads THIS — there is nothing else to configure.
+# Flag mapping: `name: value` -> --name value | `name: true` -> --name | `name: false` -> omitted.
+
+server:
+  image: myllmbox/hy41-flash-nvfp4-vllm:v1
+  cpuset: "5-9,15-19"                           # the GB10's 10 Cortex-X925 3.9GHz cores (0-4,10-14 are 2.8GHz A725)
+  model: RadixArk/Hy4.1-flash-NVFP4
+  port: 8000
+  models_dir: ./models
+  cache_dir: ./cache                            # compile caches; deletable, the next boot rebuilds them
+
+env:
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
+  PYTHONUNBUFFERED: "1"                         # load progress actually shows in ./view.sh
+  VLLM_CACHE_ROOT: /cache/vllm-cache
+  FLASHINFER_WORKSPACE_BASE: /cache/flashinfer-workspace
+  TRITON_CACHE_DIR: /cache/triton
+  TORCH_CUDA_ARCH_LIST: "12.1a"
+  FLASHINFER_CUDA_ARCH_LIST: "12.1a"
+  MALLOC_MMAP_THRESHOLD_: "65536"               # glibc returns big freed blocks to the OS at once
+  MALLOC_TRIM_THRESHOLD_: "131072"
+  MBX_DFLASH_DRAFT_QUANT: "nvfp4"               # DFly drafter linears in NVFP4 W4A16 (draft-only; target verifies exact)
+  MBX_DEPTH_MODE: dynamic                       # draft-depth policy | off = always 7
+  MBX_DEPTH_SYNCFREE: "1"
+  MBX_DEPTH_MIN: "1"
+  MBX_DEPTH_START: "7"
+  MBX_DEPTH_WINDOW: "48"
+  MBX_DEPTH_PROMOTE: "35,20"
+  MBX_DEPTH_DEMOTE: "8,4"
+
+vllm:
+  served-model-name: hy4.1-flash
+  quantization: modelopt_fp4
+  speculative-config: '{"num_speculative_tokens":7,"method":"dfly"}'
+  attention-backend: FLASHINFER_MLA_SPARSE_SM120
+  moe-backend: b12x
+  tool-call-parser: hy_v4
+  reasoning-parser: hy_v4
+  enable-auto-tool-choice: true
+  generation-config: auto
+  max-model-len: 100000                         # native window 1M; 100k fits the 6 GiB KV pool below
+  gpu-memory-utilization: 0.90
+  kv-cache-memory-bytes: 6442450944             # 6 GiB = 594,651 tokens; raise with max-model-len for longer context
+  max-num-seqs: 2                               # c<=2 only (DFly Q=8 tokens/req -> 8/16-token decode batches)
+  max-num-batched-tokens: 2048
+  compilation-config: '{"cudagraph_mode":"FULL_AND_PIECEWISE","decode_cudagraph_capture_request_sizes":[1,2],"max_decode_cudagraph_capture_requests":2,"prefill_cudagraph_capture_token_sizes":[8,16,128,512,1024,2048]}'
+  async-scheduling: true
+  enable-prefix-caching: true
+  enable-prompt-tokens-details: true
+  engram-config: '{"disk_offload": true}'      # 118 GiB Engram tables stay in the checkpoint shards, read per step (required on 119 GB)
