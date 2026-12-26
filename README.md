@@ -34,7 +34,7 @@ One DGX Spark, image v1.1, the shipped `recipe.yaml`:
 | | v1.1 |
 |---|---|
 | thinking-on request (pasture), c=1: thinking / answer / peak | **21 / 52 / 66** tok/s |
-| code (TypeScript): c=1 / c=2 | **16 / 23** tok/s* |
+| code (TypeScript): c=1 / c=2 | **21 / 32** tok/s |
 | mixed: c=1 / c=2 | **22 / 33** tok/s |
 | max context per request | **400,000** tokens (model: 1,048,576) |
 | KV pool | **638,451** tokens (1.6× 400k requests) |
@@ -42,21 +42,19 @@ One DGX Spark, image v1.1, the shipped `recipe.yaml`:
 | first token, 1k prompt | **0.86 s** warm · 1.82 s cold |
 | same 256k prompt again (prefix cache) | **0.85 s** first token |
 
-Full v1.1 thinking-on pasture, c=1: **35,240 tokens** (29,520 thinking + 5,719 answer) in **1,539 s**, average
-**22.9 tok/s**, peak **66.5**, acceptance 2.56, zero repetition violations. Cold prefill scales flat to 256k
-(256k prompt 176.3 s at 1,487 tok/s; cached first token 0.85 s; decode at 256k 20.5 tok/s).
+Full v1.1 thinking-on pasture: **c=1** 35,240 tokens (29,520 thinking + 5,719 answer) in **1,539 s**, average
+**22.9 tok/s**, peak **66.5**, acceptance 2.56; **c=2** 47,686 tokens total (23,843 / request) in **1,453 s**,
+**41.9 tok/s aggregate** / 21.0 per stream, peak **68.0**, acceptance 3.30; both zero repetition violations. Cold
+prefill scales flat to 256k (256k prompt 176.3 s at 1,487 tok/s; cached first token 0.85 s; decode at 256k 20.5 tok/s).
 
 **Throughput** (tok/s; thinking off, every stream kept busy, 300-s windows, 3 runs each)
 
 | prompt | c=1 | c=2 |
 |---|---:|---:|
 | mixed (code + explanation) | **22** | **33** |
-| structured output (JSON schema, strict) | **19**\* | **27**\* |
-| long prose (7,000-word story) | **13**\* | **20**\* |
-| code (TypeScript, 93 assertions) | **16**\* | **23**\* |
-
-\* measured on v1; not yet re-run after v1.1. v1.1 full thinking-on pasture c=2 was not re-run (v1: 31.9 tok/s
-aggregate / 15.9 per stream, acceptance 3.20).
+| structured output (JSON schema, strict) | **24** | **37** |
+| long prose (7,000-word story) | **16** | **26** |
+| code (TypeScript, 93 assertions) | **21** | **32** |
 
 ## Tuning
 
